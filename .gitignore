@@ -1,0 +1,23 @@
+bin/
+dist/
+/mcp-obsidian
+coverage.out
+coverage.html
+*.test
+*.prof
+*.log
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+vendor/
+
+# Cloned TS reference (worktree); see CLAUDE.md
+reference/
+.git-references/
+
+# Local sandbox vault used by integration tests under testdata/ is committed;
+# anything else under testdata/_local/ is for personal experiments.
+testdata/_local/

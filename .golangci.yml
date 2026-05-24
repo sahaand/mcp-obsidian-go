@@ -1,0 +1,39 @@
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  disable-all: true
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - gosec
+    - gocritic
+    - misspell
+    - unconvert
+    - unparam
+    - revive
+    - bodyclose
+    - noctx
+    - errorlint
+    - nilerr
+    - prealloc
+
+linters-settings:
+  gosec:
+    excludes:
+      - G101 # handled via masking util
+      - G304 # filesystem paths are gated through vault.Resolve; see SECURITY.md
+  revive:
+    rules:
+      - name: exported
+        disabled: false
+
+issues:
+  exclude-dirs:
+    - vendor
+    - reference
+    - .git-references
