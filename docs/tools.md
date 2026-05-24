@@ -12,7 +12,7 @@
 | `str_replace` | edit | Replaces exactly one occurrence of an exact-match string. Errors if 0 or >1 match. Returns a unified diff. | `write` | 1 |
 | `create` | edit | Creates a new file. Refuses to overwrite unless `overwrite=true`. Creates parent dirs as needed. | `write` | 1 |
 | `insert` | edit | Inserts text at a 1-indexed line number. Bounds-checked. | `write` | 1 |
-| `openDiff` | ide | WebSocket-only IDE stub. Acknowledges with `{accepted:false, reason:"headless"}`. | `ide` | 2 |
+| `openDiff` | ide | WebSocket-only IDE stub. Acknowledges with `{accepted:true, reason:"headless server: diff UI not available"}`. | `ide` | 2 |
 | `close_tab` | ide | WebSocket-only IDE stub. No-op success. | `ide` | 2 |
 | `closeAllDiffTabs` | ide | WebSocket-only IDE stub. No-op success. | `ide` | 2 |
 | `getDiagnostics` | ide | WebSocket-only IDE stub. Returns vault file count and last-change timestamp. | `ide` | 2 |

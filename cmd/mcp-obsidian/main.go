@@ -14,11 +14,14 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/sahaand/mcp-obsidian-go/internal/config"
 	"github.com/sahaand/mcp-obsidian-go/internal/mcpserver"
+	"github.com/sahaand/mcp-obsidian-go/internal/notify"
 	"github.com/sahaand/mcp-obsidian-go/internal/tools/edit"
 	"github.com/sahaand/mcp-obsidian-go/internal/tools/files"
+	idetools "github.com/sahaand/mcp-obsidian-go/internal/tools/ide"
 	"github.com/sahaand/mcp-obsidian-go/internal/transport/stdio"
 	"github.com/sahaand/mcp-obsidian-go/internal/vault"
 )
@@ -63,10 +66,14 @@ func run(envFile string) error {
 		return fmt.Errorf("vault: %w", err)
 	}
 
+	bc := notify.New()
+	bc.SetLogger(log)
+
 	isIDE := cfg.Transport == config.TransportWS
 	srv, err := mcpserver.New(mcpserver.Config{
 		Cfg:            cfg,
 		Vault:          v,
+		Notify:         bc,
 		IsIDETransport: isIDE,
 	})
 	if err != nil {
@@ -80,9 +87,31 @@ func run(envFile string) error {
 	for _, tr := range edit.Registrations(srv) {
 		srv.Register(tr)
 	}
+	for _, tr := range idetools.Registrations(srv) {
+		srv.Register(tr)
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+
+	// Start the change watcher. Honors OBSIDIAN_WATCH_DISABLE and the
+	// per-process MaxDirs / Debounce knobs. Events flow watcher -> sink
+	// -> broadcaster, which fan out to transport subscribers.
+	w, err := vault.NewWatcher(v, vault.WatchConfig{
+		Disabled: cfg.WatchDisable,
+		MaxDirs:  cfg.WatchMaxDirs,
+		Debounce: time.Duration(cfg.WatchDebounceMS) * time.Millisecond,
+	}, log)
+	if err != nil {
+		return fmt.Errorf("watcher: %w", err)
+	}
+	sink := make(chan vault.WatchEvent, 64)
+	go func() {
+		if rerr := w.Run(ctx, sink); rerr != nil {
+			log.Warn("watcher exited with error", "err", rerr)
+		}
+	}()
+	go pumpWatcherToBroadcaster(ctx, log, sink, bc)
 
 	switch cfg.Transport {
 	case config.TransportStdio:
@@ -91,6 +120,23 @@ func run(envFile string) error {
 		return fmt.Errorf("transport %q is not implemented until Phase 3 (%w)", cfg.Transport, mcpserver.ErrUnknownTransport)
 	default:
 		return errors.New("config: unknown transport")
+	}
+}
+
+// pumpWatcherToBroadcaster forwards watcher events into the
+// broadcaster until ctx is done or sink is closed.
+func pumpWatcherToBroadcaster(ctx context.Context, log *slog.Logger, sink <-chan vault.WatchEvent, bc *notify.Broadcaster) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case ev, ok := <-sink:
+			if !ok {
+				return
+			}
+			log.Debug("vault change", "kind", ev.Kind, "path", ev.Path)
+			bc.Publish(notify.Event{Kind: string(ev.Kind), Path: ev.Path})
+		}
 	}
 }
 

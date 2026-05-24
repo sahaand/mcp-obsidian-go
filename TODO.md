@@ -54,11 +54,11 @@ correspond to at least one commit in `git log`.
 - [x] `OBSIDIAN_READ_ONLY=true` hides write-tagged tools.
 - [x] `scripts/stdio-smoke.sh` exercises tools/list + tools/call.
 
-## Phase 2 — IDE stubs + notifications
+### Phase 2 — IDE stubs + notifications
 
-- [ ] `internal/ide.Stubs` and `internal/tools/ide.Registrations`.
-- [ ] `internal/vault/watcher` with fsnotify + debounce.
-- [ ] `internal/notify` broadcaster.
+- [x] `internal/ide.Stubs` and `internal/tools/ide.Registrations`.
+- [x] `internal/vault/watcher` with fsnotify + debounce.
+- [x] `internal/notify` broadcaster.
 
 ## Phase 3 — Transports
 
