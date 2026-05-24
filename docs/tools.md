@@ -36,8 +36,10 @@ all_tools
   − ide_tools  if transport != ws
 ```
 
-The `mcpserver` package applies this filter when the transport
-registers itself.
+The `mcpserver` package applies this filter via `Server.Allowed()`
+when each registered tool is installed at Run time. IDE-tagged tools
+are only installed when the active transport is WebSocket
+(`OBSIDIAN_TRANSPORT=ws`).
 
 ## Inputs and outputs
 
