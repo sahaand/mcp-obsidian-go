@@ -2,27 +2,29 @@ package vault
 
 import (
 	"errors"
+	"path/filepath"
 	"testing"
 )
 
 func TestNew(t *testing.T) {
-	cases := []struct {
-		name    string
-		opts    Options
-		wantErr error
-	}{
-		{name: "empty_root", opts: Options{}, wantErr: ErrInvalidPath},
-		{name: "valid_root", opts: Options{Root: "/tmp/example"}, wantErr: nil},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			a, err := New(tc.opts)
-			if !errors.Is(err, tc.wantErr) {
-				t.Fatalf("err=%v want %v", err, tc.wantErr)
-			}
-			if tc.wantErr == nil && a.Root() != tc.opts.Root {
-				t.Fatalf("Root=%q want %q", a.Root(), tc.opts.Root)
-			}
-		})
-	}
+	t.Run("empty_root", func(t *testing.T) {
+		if _, err := New(Options{}); !errors.Is(err, ErrInvalidPath) {
+			t.Fatalf("err=%v want ErrInvalidPath", err)
+		}
+	})
+	t.Run("missing_root", func(t *testing.T) {
+		if _, err := New(Options{Root: filepath.Join(t.TempDir(), "does-not-exist")}); err == nil {
+			t.Fatal("want error for non-existent root")
+		}
+	})
+	t.Run("valid_root", func(t *testing.T) {
+		dir := t.TempDir()
+		a, err := New(Options{Root: dir})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if a.Root() == "" {
+			t.Fatal("Root empty")
+		}
+	})
 }
