@@ -30,7 +30,7 @@ No knobs. Reads from `stdin`, writes to `stdout`. Logs to `stderr`.
 The WebSocket transport writes `<discovery-dir>/<port>.lock` with
 `0o600` permissions on startup and removes it on graceful shutdown.
 
-## HTTP/SSE
+## HTTP (streamable)
 
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -38,6 +38,7 @@ The WebSocket transport writes `<discovery-dir>/<port>.lock` with
 | `OBSIDIAN_HTTP_PORT` | int | `22360` | Convenience; equivalent to setting the port of `OBSIDIAN_HTTP_BIND`. |
 | `OBSIDIAN_HTTP_ALLOWED_ORIGINS` | csv | empty | Browser `Origin` allowlist. Empty means "no browsers" — programmatic clients work either way. |
 | `OBSIDIAN_HTTP_MAX_BODY_BYTES` | int | `1048576` (1 MiB) | Request body size cap. |
+| `OBSIDIAN_HTTP_AUTH_TOKEN` | string | empty | Static bearer token gating `/mcp`. Empty disables auth (perimeter = localhost/tailnet). `/healthz` is never gated. |
 
 ## Tool filtering
 

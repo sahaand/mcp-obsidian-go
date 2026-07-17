@@ -74,11 +74,14 @@ type AppConfig struct {
 	Transport TransportKind
 	ReadOnly  bool
 
-	// HTTP/SSE
+	// HTTP (streamable)
 	HTTPBind           string
 	HTTPPort           int
 	HTTPAllowedOrigins []string
 	HTTPMaxBodyBytes   int64
+	// HTTPAuthToken optionally gates the /mcp endpoint with a static
+	// bearer token. Empty disables auth (perimeter = localhost/tailnet).
+	HTTPAuthToken string
 
 	// WebSocket
 	WSBind         string
@@ -219,6 +222,7 @@ func LoadFromMap(env map[string]string) (*AppConfig, error) {
 		HTTPPort:            httpPort,
 		HTTPAllowedOrigins:  splitCSV(g.get("OBSIDIAN_HTTP_ALLOWED_ORIGINS", "")),
 		HTTPMaxBodyBytes:    httpMax,
+		HTTPAuthToken:       g.get("OBSIDIAN_HTTP_AUTH_TOKEN", ""),
 		WSBind:              g.get("OBSIDIAN_WS_BIND", DefaultWSBind),
 		WSPort:              wsPort,
 		WSDiscoveryDir:      discoveryDir,

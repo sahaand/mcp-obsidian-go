@@ -23,6 +23,7 @@ import (
 	"github.com/sahaand/mcp-obsidian-go/internal/tools/files"
 	idetools "github.com/sahaand/mcp-obsidian-go/internal/tools/ide"
 	"github.com/sahaand/mcp-obsidian-go/internal/transport/stdio"
+	"github.com/sahaand/mcp-obsidian-go/internal/transport/streamhttp"
 	"github.com/sahaand/mcp-obsidian-go/internal/vault"
 )
 
@@ -116,7 +117,13 @@ func run(envFile string) error {
 	switch cfg.Transport {
 	case config.TransportStdio:
 		return stdio.Serve(ctx, srv, stdio.Config{})
-	case config.TransportWS, config.TransportHTTP:
+	case config.TransportHTTP:
+		return streamhttp.Serve(ctx, srv, streamhttp.Config{
+			Bind:           cfg.HTTPBind,
+			AllowedOrigins: cfg.HTTPAllowedOrigins,
+			AuthToken:      cfg.HTTPAuthToken,
+		})
+	case config.TransportWS:
 		return fmt.Errorf("transport %q is not implemented until Phase 3 (%w)", cfg.Transport, mcpserver.ErrUnknownTransport)
 	default:
 		return errors.New("config: unknown transport")

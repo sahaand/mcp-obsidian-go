@@ -44,32 +44,42 @@ for the exact contract.
 Claude Code does not need any explicit config — it polls
 `~/.claude/ide/` for lockfiles.
 
-## http (HTTP + SSE)
+## http (streamable HTTP)
 
-Used by generic MCP clients and browser-based developers. The server:
+The persistent-network-service transport (spec 2025-03-26 "Streamable
+HTTP"), used by generic MCP clients — e.g. `pcloud-librarian` talking
+to this server across a tailnet. The legacy HTTP+SSE transport
+(`POST /message` + `GET /sse`) is **not** implemented; streamable HTTP
+supersedes it. The server:
 
-1. Binds `OBSIDIAN_HTTP_BIND` (default `127.0.0.1:22360`).
+1. Binds `OBSIDIAN_HTTP_BIND` (default `127.0.0.1:22360`; set
+   `0.0.0.0:22360` to serve a private network).
 2. Exposes:
-   - `POST /message` — JSON-RPC 2.0 MCP request/response.
-   - `GET  /sse` — Server-Sent Events stream for server-initiated
-     notifications.
-   - `GET  /healthz` — liveness probe.
-3. Enforces an Origin allowlist via
-   `OBSIDIAN_HTTP_ALLOWED_ORIGINS` (CSV). Default is empty, which
-   means browsers cannot connect; non-browser clients work.
+   - `POST/GET/DELETE /mcp` — the streamable MCP endpoint (sessions
+     via `Mcp-Session-Id`, responses as JSON or SSE per the spec).
+   - `GET /healthz` — liveness probe, always unauthenticated.
+3. Optionally gates `/mcp` with a static bearer token
+   (`OBSIDIAN_HTTP_AUTH_TOKEN`); empty disables auth, on the
+   assumption that localhost/tailnet is the perimeter.
+4. Enforces cross-origin protection via the SDK handler; trusted
+   browser origins come from `OBSIDIAN_HTTP_ALLOWED_ORIGINS` (CSV).
+   Non-browser clients (no `Origin` header) always pass.
+5. Reaps idle sessions after 30 minutes; clients reconnect
+   transparently.
 
-curl smoke test:
+curl smoke test (initialize):
 
 ```bash
-curl -s -X POST http://127.0.0.1:22360/message \
+curl -s -X POST http://127.0.0.1:22360/mcp \
   -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq '.result.tools[].name'
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
 ```
 
-SSE stream:
+Liveness:
 
 ```bash
-curl -N http://127.0.0.1:22360/sse
+curl -s http://127.0.0.1:22360/healthz
 ```
 
 ## Transport selection logic

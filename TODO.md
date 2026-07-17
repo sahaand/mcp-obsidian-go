@@ -64,9 +64,13 @@ correspond to at least one commit in `git log`.
 
 - [ ] `internal/transport/websocket` with `127.0.0.1` bind, random
       token, lockfile (atomic, `0o600`).
-- [ ] `internal/transport/httpsse` with origin allowlist, `/sse` and
-      `/message`.
-- [ ] `OBSIDIAN_TRANSPORT` env switch + multi-transport flag.
+- [x] `internal/transport/streamhttp` — streamable HTTP (spec
+      2025-03-26) with `/mcp` + `/healthz`, optional bearer token
+      (`OBSIDIAN_HTTP_AUTH_TOKEN`), origin allowlist via the SDK
+      handler. Supersedes the planned legacy `httpsse` transport
+      (stub removed; SSE-legacy intentionally not implemented).
+- [x] `OBSIDIAN_TRANSPORT` env switch for `http` (multi-transport
+      flag still pending).
 
 ## Phase 4 — Hardening + release
 
