@@ -1,0 +1,20 @@
+# The Dockerfile needs the module sources only. Keep secrets, VCS data,
+# build output and the read-only TS reference out of the build context.
+.env
+.env.*
+.git
+.git-references
+reference
+bin
+dist
+coverage.out
+coverage.html
+*.test
+*.prof
+*.log
+.idea
+.vscode
+.claude
+.github
+testdata/_local
+**/.DS_Store

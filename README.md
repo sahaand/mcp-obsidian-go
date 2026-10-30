@@ -67,6 +67,34 @@ cd mcp-obsidian-go
 make build       # produces bin/mcp-obsidian
 ```
 
+### Container image
+
+`make image` builds `mcp-obsidian:<git describe>` and `mcp-obsidian:latest`
+for the host architecture (override with `IMAGE=` and `VERSION=`). The
+`Dockerfile` is multi-stage: `golang:1.26` compiles a static binary
+(`CGO_ENABLED=0`), and `gcr.io/distroless/static-debian12:nonroot` runs it
+as a non-root user, with no shell and no package manager.
+
+The image presets only `OBSIDIAN_VAULT_PATH=/vault`. Mount the vault there
+and set the transport, bind and token yourself:
+
+```bash
+docker run --rm -p 127.0.0.1:22360:22360 \
+  --user "$(id -u):$(id -g)" \
+  -v "$HOME/Vault:/vault" \
+  -e OBSIDIAN_TRANSPORT=http \
+  -e OBSIDIAN_HTTP_BIND=0.0.0.0:22360 \
+  -e OBSIDIAN_HTTP_AUTH_TOKEN="$(openssl rand -hex 32)" \
+  mcp-obsidian:latest
+```
+
+`0.0.0.0` is the container's own interface; the published port decides who
+can reach it. An empty `OBSIDIAN_HTTP_AUTH_TOKEN` leaves `/mcp`
+unauthenticated, so set one whenever the port leaves the host. `--user`
+makes the files the server creates yours rather than the image user's
+(65532). The image has no shell or curl for a healthcheck to run; probe
+`GET /healthz` from outside.
+
 ## Configuration
 
 All configuration is via environment variables. See
