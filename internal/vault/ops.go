@@ -339,7 +339,10 @@ func (a *Adapter) Listing(opts ListOptions) ([]string, error) {
 		}
 		rel, rerr := filepath.Rel(a.rootReal, p)
 		if rerr != nil {
-			return nil
+			// p is a descendant of a.rootReal by construction, so Rel
+			// only fails on cross-volume oddities. Surface it so the
+			// caller knows the walk hit an inconsistent state.
+			return rerr
 		}
 		slash := filepath.ToSlash(rel)
 		if hasAnyPrefix(slash, opts.ExcludePrefixes) {

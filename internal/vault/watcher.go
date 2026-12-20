@@ -95,7 +95,7 @@ func (w *Watcher) Run(ctx context.Context, sink chan<- WatchEvent) error {
 	defer func() { _ = fw.Close() }()
 
 	root := w.adapter.RootResolved()
-	count, err := w.addRecursive(fw, root, 0)
+	count, err := w.addRecursive(fw, root)
 	if err != nil {
 		return err
 	}
@@ -137,7 +137,7 @@ func (w *Watcher) handleEvent(fw *fsnotify.Watcher, ev fsnotify.Event, deb *debo
 	// Expand into newly created directories so they are watched too.
 	if ev.Op&fsnotify.Create != 0 {
 		if fi, err := os.Lstat(ev.Name); err == nil && fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 {
-			_, _ = w.addRecursive(fw, ev.Name, 0)
+			_, _ = w.addRecursive(fw, ev.Name)
 		}
 	}
 	rel, err := w.relativize(ev.Name)
@@ -155,12 +155,15 @@ func (w *Watcher) handleEvent(fw *fsnotify.Watcher, ev fsnotify.Event, deb *debo
 // MaxDirs. Symlinks are not followed. Returns the dir count actually
 // watched. The error return is for I/O failures on the root itself;
 // per-entry permission errors are swallowed.
-func (w *Watcher) addRecursive(fw *fsnotify.Watcher, root string, alreadyWatched int) (int, error) {
-	count := alreadyWatched
+func (w *Watcher) addRecursive(fw *fsnotify.Watcher, root string) (int, error) {
+	var count int
 	walkErr := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
-			// permission or transient: skip the entry, keep walking.
-			return nil
+			// Permission or transient I/O on this entry: log and skip,
+			// then let WalkDir keep going (returning nil here on a
+			// directory makes it skip the subtree implicitly).
+			w.log.Debug("vault watcher: walk error", "err", err, "at", w.relativizeOrEmpty(p))
+			return filepath.SkipDir
 		}
 		if !d.IsDir() {
 			return nil
@@ -243,11 +246,7 @@ func (w *Watcher) shouldIgnoreDir(abs string) bool {
 	if strings.HasPrefix(rel, ".obsidian"+string(filepath.Separator)) {
 		return true
 	}
-	name := filepath.Base(abs)
-	if strings.HasPrefix(name, ".") {
-		return true
-	}
-	return false
+	return strings.HasPrefix(filepath.Base(abs), ".")
 }
 
 // relativize converts an absolute event path to a vault-relative

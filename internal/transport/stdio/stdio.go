@@ -5,6 +5,7 @@ package stdio
 
 import (
 	"context"
+	"errors"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -24,9 +25,11 @@ func Serve(ctx context.Context, srv *mcpserver.Server, _ Config) error {
 		return err
 	}
 	srv.Logger().Info("stdio: serving")
-	err := srv.MCP().Run(ctx, &mcp.StdioTransport{})
-	if err != nil && ctx.Err() != nil {
-		return nil
+	if err := srv.MCP().Run(ctx, &mcp.StdioTransport{}); err != nil {
+		if errors.Is(err, context.Canceled) {
+			return nil
+		}
+		return err
 	}
-	return err
+	return nil
 }

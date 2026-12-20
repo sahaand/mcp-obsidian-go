@@ -24,7 +24,7 @@ func TestResolve_negativeMatrix(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "sub"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "sub", "note.md"), []byte("ok"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "sub", "note.md"), []byte("ok"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -131,7 +131,7 @@ func TestResolve_symlinkEscapeRejected(t *testing.T) {
 
 func TestResolve_idempotent(t *testing.T) {
 	a, root := newTestVault(t)
-	if err := os.WriteFile(filepath.Join(root, "x.md"), []byte("hi"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "x.md"), []byte("hi"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	a1, err := a.Resolve("x.md")
@@ -154,7 +154,7 @@ func TestResolve_idempotent(t *testing.T) {
 
 func TestResolveRel(t *testing.T) {
 	a, root := newTestVault(t)
-	if err := os.WriteFile(filepath.Join(root, "x.md"), []byte("hi"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "x.md"), []byte("hi"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	_, rel, err := a.ResolveRel("x.md")
@@ -179,7 +179,7 @@ func TestResolve_throughExistingPath(t *testing.T) {
 	}
 	a, root := newTestVault(t)
 	// Create a real file so the "exists" branch of evalSymlinksTolerant runs.
-	if err := os.WriteFile(filepath.Join(root, "real.md"), []byte("hi"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "real.md"), []byte("hi"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := a.Resolve("real.md"); err != nil {
@@ -189,7 +189,7 @@ func TestResolve_throughExistingPath(t *testing.T) {
 
 func TestResolve_parentIsFile(t *testing.T) {
 	a, root := newTestVault(t)
-	if err := os.WriteFile(filepath.Join(root, "blocker"), []byte("x"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "blocker"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	// Asking for blocker/child.md must fail: parent isn't a directory.

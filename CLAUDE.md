@@ -13,9 +13,9 @@ in this repository. Read this before making changes.
   There is no Obsidian app at runtime; the "vault" is a plain directory
   passed via `OBSIDIAN_VAULT_PATH`. All filesystem access goes through
   `internal/vault.Adapter`, which enforces path-traversal safety.
-- Module: `github.com/sahaand/mcp-obsidian-go`. Go 1.25 (raised when
-  `github.com/modelcontextprotocol/go-sdk v1.5.0` landed; the SDK
-  requires 1.25).
+- Module: `github.com/sahaand/mcp-obsidian-go`. Go 1.26.12 (the first
+  1.26 release without known `net/http` vulnerabilities; the MCP SDK
+  itself requires 1.25). Lint needs golangci-lint v2.
 - MCP SDK: `github.com/modelcontextprotocol/go-sdk` (official, v1.5+).
 - Target: local MCP server for Claude Code IDE (via WebSocket
   auto-discovery), Claude Desktop (via stdio), and generic MCP clients

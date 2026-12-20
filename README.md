@@ -53,7 +53,8 @@ Select via `OBSIDIAN_TRANSPORT={stdio,ws,http}`.
 
 ## Install
 
-Requires Go 1.25 or newer (pinned by the official MCP Go SDK).
+Requires Go 1.26.12 or newer (earlier releases have known `net/http`
+vulnerabilities). An older Go downloads it automatically.
 
 ```bash
 go install github.com/sahaand/mcp-obsidian-go/cmd/mcp-obsidian@latest

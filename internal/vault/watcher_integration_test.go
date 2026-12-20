@@ -57,7 +57,7 @@ func TestWatcher_NotifyOnWrite(t *testing.T) {
 	sink, cancel := runWatcher(t, root, 30*time.Millisecond)
 	defer cancel()
 
-	if err := os.WriteFile(filepath.Join(root, "note.md"), []byte("hi"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "note.md"), []byte("hi"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -75,7 +75,7 @@ func TestWatcher_NotifyOnWrite(t *testing.T) {
 func TestWatcher_NotifyOnRemove(t *testing.T) {
 	root := t.TempDir()
 	target := filepath.Join(root, "doomed.md")
-	if err := os.WriteFile(target, []byte("hi"), 0o644); err != nil {
+	if err := os.WriteFile(target, []byte("hi"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	sink, cancel := runWatcher(t, root, 30*time.Millisecond)
@@ -102,7 +102,7 @@ func TestWatcher_NewSubdirectoryGetsWatched(t *testing.T) {
 	// Give the watcher a moment to add the new dir.
 	time.Sleep(150 * time.Millisecond)
 
-	if err := os.WriteFile(filepath.Join(sub, "n.md"), []byte("x"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(sub, "n.md"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, sink, func(ev WatchEvent) bool {
@@ -119,11 +119,11 @@ func TestWatcher_IgnoresObsidianDotDir(t *testing.T) {
 	defer cancel()
 
 	// Writes inside .obsidian (except the sentinel) must not emit.
-	if err := os.WriteFile(filepath.Join(root, ".obsidian", "plugins.json"), []byte("{}"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, ".obsidian", "plugins.json"), []byte("{}"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	// Sentinel writes MUST emit.
-	if err := os.WriteFile(filepath.Join(root, ".obsidian", "claude-current.txt"), []byte("a.md"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, ".obsidian", "claude-current.txt"), []byte("a.md"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -155,7 +155,7 @@ func TestWatcher_SymlinkLoopDoesNotCrash(t *testing.T) {
 
 	// Writing a normal file must still produce an event; the loop
 	// must have been skipped without recursion.
-	if err := os.WriteFile(filepath.Join(root, "ok.md"), []byte("x"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "ok.md"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, sink, func(ev WatchEvent) bool { return ev.Path == "ok.md" }, 2*time.Second)

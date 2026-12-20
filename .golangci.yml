@@ -1,39 +1,53 @@
+version: "2"
 run:
   timeout: 5m
   tests: true
-
 linters:
-  disable-all: true
+  default: none
   enable:
+    - bodyclose
     - errcheck
+    - errorlint
+    - gocritic
+    - gosec
     - govet
     - ineffassign
-    - staticcheck
-    - unused
-    - gosec
-    - gocritic
     - misspell
+    - nilerr
+    - noctx
+    - prealloc
+    - revive
+    - staticcheck
     - unconvert
     - unparam
-    - revive
-    - bodyclose
-    - noctx
-    - errorlint
-    - nilerr
-    - prealloc
-
-linters-settings:
-  gosec:
-    excludes:
-      - G101 # handled via masking util
-      - G304 # filesystem paths are gated through vault.Resolve; see SECURITY.md
-  revive:
-    rules:
-      - name: exported
-        disabled: false
-
-issues:
-  exclude-dirs:
-    - vendor
-    - reference
-    - .git-references
+    - unused
+  settings:
+    gosec:
+      excludes:
+        - G101 # handled via masking util
+        - G304 # filesystem paths are gated through vault.Resolve; see SECURITY.md
+    revive:
+      rules:
+        - name: exported
+          disabled: false
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    paths:
+      - vendor
+      - reference
+      - .git-references
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

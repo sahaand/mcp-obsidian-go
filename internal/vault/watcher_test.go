@@ -221,7 +221,7 @@ func TestAddRecursive_Ignored(t *testing.T) {
 	}
 	defer func() { _ = fw.Close() }()
 
-	count, err := w.addRecursive(fw, w.adapter.RootResolved(), 0)
+	count, err := w.addRecursive(fw, w.adapter.RootResolved())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,7 +240,7 @@ func TestAddRecursive_RespectsMaxDirs(t *testing.T) {
 	w, _ := NewWatcher(a, WatchConfig{MaxDirs: 3, Debounce: 10 * time.Millisecond}, nil)
 	fw, _ := fsnotify.NewWatcher()
 	defer func() { _ = fw.Close() }()
-	count, err := w.addRecursive(fw, w.adapter.RootResolved(), 0)
+	count, err := w.addRecursive(fw, w.adapter.RootResolved())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +260,7 @@ func TestAddRecursive_SkipsSymlinkedDir(t *testing.T) {
 	w, _ := NewWatcher(a, WatchConfig{Debounce: 10 * time.Millisecond}, nil)
 	fw, _ := fsnotify.NewWatcher()
 	defer func() { _ = fw.Close() }()
-	count, err := w.addRecursive(fw, w.adapter.RootResolved(), 0)
+	count, err := w.addRecursive(fw, w.adapter.RootResolved())
 	if err != nil {
 		t.Fatal(err)
 	}
